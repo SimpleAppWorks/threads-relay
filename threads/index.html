@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Threads sign-in</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 560px; margin: 4rem auto; padding: 0 1rem; color: #111; }
+      textarea { width: 100%; height: 3.5rem; font-family: ui-monospace, monospace; font-size: 1rem; }
+      button { margin-top: .5rem; padding: .5rem 1rem; font-size: 1rem; }
+      .error { color: #b00020; }
+    </style>
+  </head>
+  <body>
+    <h1>Threads sign-in</h1>
+    <p id="message">Loading…</p>
+    <div id="code" hidden>
+      <p>Copy this code and paste it into the app, under "Finish Threads sign-in":</p>
+      <textarea id="value" readonly></textarea>
+      <br />
+      <button id="copy" type="button">Copy code</button>
+    </div>
+    <script>
+      // Static page: it only shows the code Meta returns. It never sends the code anywhere.
+      const params = new URLSearchParams(window.location.search);
+      const message = document.getElementById('message');
+      if (params.get('error')) {
+        message.textContent = 'Sign-in was cancelled or denied. You can close this tab and try again in the app.';
+        message.className = 'error';
+      } else if (params.get('code')) {
+        const code = params.get('code');
+        message.textContent = 'Sign-in complete.';
+        document.getElementById('value').value = code;
+        document.getElementById('code').hidden = false;
+        document.getElementById('copy').addEventListener('click', async () => {
+          await navigator.clipboard.writeText(code);
+          document.getElementById('copy').textContent = 'Copied';
+        });
+      } else {
+        message.textContent = 'No sign-in code found. Start the connection again from the app.';
+        message.className = 'error';
+      }
+    </script>
+  </body>
+</html>
